@@ -128,7 +128,7 @@ function seed() {
       events.push({ d: lastD, by: owner, t: 'call', title: 'Called', text: CALL_NOTES[i % CALL_NOTES.length] });
     }
     let nextCall = null, jan = false;
-    if (next === 'jan') { nextCall = janDate(); jan = true; events.push({ d: lastD, by: owner, t: 'jan', title: 'Paying in January', text: 'Salary or year-end bonus comes in January. Call then.' }); }
+    if (next === 'jan') { nextCall = janDate(); jan = true; events.push({ d: lastD, by: owner, t: 'jan', title: 'Will pay in January', text: 'Salary or year-end bonus comes in January. Call then.' }); }
     else if (typeof next === 'number') nextCall = off(next);
     return { id: 'b' + i, name, phone: phoneFor(i), estate, owner, stage, source: SOURCES[src], nextCall, jan, lostReason: lostReason || null, loggedBy: owner, loggedOn: off(created), events };
   });
@@ -261,7 +261,7 @@ function dateRow(b) {
     <button class="callbtn" data-call="${b.id}" aria-label="Call ${esc(b.name)}">${svg('phone', 20)}</button></div>`;
 }
 function stageOf(b) {
-  if (isOpen(b) && b.jan) return ['jan', 'Paying in Jan'];
+  if (isOpen(b) && b.jan) return ['jan', 'Call in Jan'];
   return [b.stage, STAGE_LABEL[b.stage]];
 }
 
@@ -310,7 +310,7 @@ function screenHome() {
       ${hero}
       <div class="card card-pad" style="padding-bottom:6px">
         <div class="card-head"><h2>Waiting, by person</h2><a class="link" href="#/team">Team</a></div>
-        ${personRows || '<div class="allcalled">Everyone is up to date.</div>'}${restRow}
+        ${personRows || '<div class="allcalled">Nobody is waiting on a call.</div>'}${restRow}
       </div>
       <div class="card card-pad">
         <div class="card-head"><h2>Promo so far</h2><span class="muted" style="font-size:13px">${S.buyers.length} buyers</span></div>
@@ -323,7 +323,7 @@ function screenHome() {
       </div>
       <a class="card tile" href="#/buyers/jan">
         <span class="ic">${svg('cal', 20)}</span>
-        <span class="tx"><b>Paying in January</b><span>${plural(j.length, 'buyer')} · ${naira(sum(j))} in plots · calls set for ${dday(janDate())}</span></span>
+        <span class="tx"><b>Call in January</b><span>${plural(j.length, 'buyer')} · ${naira(sum(j))} in plots · calls set for ${dday(janDate())}</span></span>
         ${svg('chev', 18)}</a>
     </div>
     ${nav('Home')}</section>`;
@@ -378,7 +378,7 @@ function screenBuyers(filter = 'all', q = '') {
   let list = mine.filter((b) => (filter === 'all' ? true : filter === 'jan' ? isOpen(b) && b.jan : b.stage === filter));
   if (qq) list = list.filter((b) => b.name.toLowerCase().includes(qq) || (qd.length > 2 && b.phone.replace(/\D/g, '').includes(qd)));
   list = list.slice().sort((a, b) => (lastLog(a) < lastLog(b) ? 1 : -1));
-  const chips = [['all', 'All'], ...STAGES.map((s) => [s, STAGE_LABEL[s]]), ['jan', 'Paying in Jan']];
+  const chips = [['all', 'All'], ...STAGES.map((s) => [s, STAGE_LABEL[s]]), ['jan', 'Call in Jan']];
   return `<section class="screen enter">
     ${viewAsBar()}
     <div class="title" style="padding-top:20px"><h1>${isCEO() ? 'Buyers' : 'My buyers'}</h1><p>Christmas promo · ${plural(mine.length, 'buyer')}</p></div>
@@ -405,7 +405,7 @@ function screenBuyer(id) {
       ? `<b>Next call was due ${dshort(b.nextCall)}</b><span>Last logged ${dday(last.d)}: ${esc(last.title.toLowerCase())}. Nothing since.</span>`
       : `<b>No next call set</b><span>Last logged ${dday(last.d)}: ${esc(last.title.toLowerCase())}.</span>`;
   } else if (isOpen(b)) {
-    badge = b.jan ? '<span class="badge calm">Paying in January</span>' : `<span class="badge ok">${b.nextCall === TODAY_ISO ? 'Call today' : 'Next call ' + dshort(b.nextCall)}</span>`;
+    badge = b.jan ? '<span class="badge calm">Call in January</span>' : `<span class="badge ok">${b.nextCall === TODAY_ISO ? 'Call today' : 'Next call ' + dshort(b.nextCall)}</span>`;
     nextHtml = `<b>Next call ${b.nextCall === TODAY_ISO ? 'today' : dshort(b.nextCall)}</b><span>Last logged ${dday(last.d)}: ${esc(last.title.toLowerCase())}.</span>`;
   } else {
     badge = `<span class="badge ${b.stage === 'lost' ? 'calm' : 'ok'}">${STAGE_LABEL[b.stage]}</span>`;
@@ -456,9 +456,9 @@ function screenTeam() {
     <div class="title" style="padding-top:20px"><h1>Team</h1><p>${Object.keys(PEOPLE).length} people · ${open} open buyers · ${plural(sales, 'sale')}</p></div>
     <div class="stack" style="padding-top:12px;gap:8px">
       ${rows.map((r) => `<a class="tcard" href="#/person/${r.id}"><span class="ini">${initials(PEOPLE[r.id].name)}</span>
-        <span class="tx"><span class="r1"><b>${esc(PEOPLE[r.id].name)}</b>${r.w.length ? `<span class="w">${r.w.length} waiting · ${naira(sum(r.w))}</span>` : '<span class="w ok">All called</span>'}</span>
+        <span class="tx"><span class="r1"><b>${esc(PEOPLE[r.id].name)}</b>${r.w.length ? `<span class="w">${r.w.length} waiting · ${naira(sum(r.w))}</span>` : '<span class="w ok">Nobody waiting</span>'}</span>
         <small>${PEOPLE[r.id].role} · ${r.open} open · ${plural(r.sales, 'sale')} · last logged ${r.last.toLowerCase().startsWith('to') || r.last === 'Yesterday' ? r.last.toLowerCase() : r.last}</small></span></a>`).join('')}
-      <p class="note" style="margin:4px 4px 0">A sale means the sales desk recorded a first payment.</p>
+      <p class="note" style="margin:4px 4px 0">A sale means a first payment was logged.</p>
     </div>
     ${nav('Team')}</section>`;
 }
@@ -475,11 +475,11 @@ function screenPerson(id) {
     <div class="card stats"><div><b class="${w.length ? 'late' : ''}">${w.length}</b><small>need a call</small></div><div><b>${open.length}</b><small>open buyers</small></div><div><b>${sales}</b><small>${sales === 1 ? 'sale' : 'sales'}</small></div></div>
     <div class="pad" style="padding-top:12px"><button class="btn" data-viewas="${id}">${svg('eye', 18)}Open ${esc(p.short === 'Sales desk' ? 'the sales desk' : p.short + "'s")} view</button></div>
     <div class="section">Waiting on a call${w.length ? ' · ' + naira(sum(w)) : ''}</div>
-    <div class="pad">${w.length ? `<div class="list">${w.map((b) => waitRow(b, { owner: false })).join('')}</div>` : '<div class="list"><div class="empty"><b>All called</b>Every buyer has a next call date.</div></div>'}</div>
+    <div class="pad">${w.length ? `<div class="list">${w.map((b) => waitRow(b, { owner: false })).join('')}</div>` : '<div class="list"><div class="empty"><b>Nobody waiting</b>Every open buyer has a next call date.</div></div>'}</div>
     ${nav('Team')}</section>`;
 }
 
-const ADD = { name: '', phone: '', estate: 'geru3', source: 'Instagram', owner: 'desk', first: 1 };
+const ADD = { name: '', phone: '', estate: null, source: 'Instagram', owner: 'desk', first: 1 };
 function digits(p) { let d = String(p).replace(/\D/g, ''); if (d.startsWith('234')) d = '0' + d.slice(3); return d; }
 function clash() {
   const d = digits(ADD.phone);
@@ -490,7 +490,8 @@ function screenAdd() {
   if (!isCEO()) ADD.owner = me();
   const c = clash();
   const ownerMine = c && c.owner === (isCEO() ? ADD.owner : me());
-  const ok = ADD.name.trim().length > 1 && digits(ADD.phone).length >= 10 && !c;
+  const filled = ADD.name.trim().length > 1 && digits(ADD.phone).length >= 10 && !c;
+  const ok = filled && !!ADD.estate;
   const opt = (group, val, label, on) => `<button class="opt" data-set="${group}" data-val="${esc(val)}" aria-pressed="${on}">${on ? svg('check', 16, 2.6) : ''}${esc(label)}</button>`;
   return `<section class="screen no-nav enter">
     ${viewAsBar()}
@@ -504,7 +505,7 @@ function screenAdd() {
       ${isCEO() ? `<div><span class="flabel">Give to</span><div class="opts">${Object.keys(PEOPLE).map((k) => opt('owner', k, who(k), ADD.owner === k)).join('')}</div></div>` : ''}
       <div><span class="flabel">First call</span><div class="opts">${[[0, 'Today'], [1, 'Tomorrow'], [3, 'In 3 days']].map(([n, l]) => opt('first', String(n), l, ADD.first === n)).join('')}</div></div>
     </div>
-    <div class="dock"><button class="btn" id="f-save" ${ok ? '' : 'disabled'}>Save buyer</button></div>
+    <div class="dock"><button class="btn" id="f-save" ${ok ? '' : 'disabled'}>${filled && !ADD.estate ? 'Pick an estate' : 'Save buyer'}</button></div>
   </section>`;
 }
 
@@ -556,15 +557,15 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet
 const LOG = { id: null, outcome: null, when: 1, note: '', reason: null, via: 'Call' };
 const OUTCOMES = [
   ['noanswer', 'No answer'], ['deciding', 'Still deciding'], ['inspect', 'Booked inspection'],
-  ['jan', 'Paying in January'], ['ready', 'Ready to pay'], ['lost', 'Not buying'],
+  ['jan', 'Will pay in January'], ['paid', 'Made first payment'], ['lost', 'Not buying'],
 ];
 const WHEN = () => [[1, 'Tomorrow'], [3, 'In 3 days'], [7, 'In a week'], ['jan', 'January']];
 function whenDate(w) { return w === 'jan' ? janDate() : off(w); }
 function logSheet() {
   const b = S.buyers.find((x) => x.id === LOG.id);
-  const needDate = LOG.outcome && LOG.outcome !== 'lost';
-  const ok = LOG.outcome && (LOG.outcome === 'lost' ? !!LOG.reason : !!LOG.when);
-  const saveLabel = !LOG.outcome ? 'Pick what happened' : LOG.outcome === 'lost' ? 'Save · mark as lost' : `Save · next call ${LOG.when === 'jan' ? dday(janDate()) : dday(whenDate(LOG.when))}`;
+  const needDate = LOG.outcome && LOG.outcome !== 'lost' && LOG.outcome !== 'paid';
+  const ok = LOG.outcome && (LOG.outcome === 'lost' ? !!LOG.reason : LOG.outcome === 'paid' || !!LOG.when);
+  const saveLabel = !LOG.outcome ? 'Pick what happened' : LOG.outcome === 'lost' ? 'Save · mark as lost' : LOG.outcome === 'paid' ? 'Save · move to Paying' :`Save · next call ${LOG.when === 'jan' ? dday(janDate()) : dday(whenDate(LOG.when))}`;
   return `<div class="grip"><i></i></div>
     <div class="shead"><div><small>${LOG.via} with ${esc(b.name)}</small><h2>What happened?</h2></div><button class="round" data-act="close-sheet" aria-label="Close">${svg('close', 18, 2.2)}</button></div>
     <div class="opts" role="group" aria-label="Outcome">${OUTCOMES.map(([k, l]) => `<button class="opt" data-out="${k}" aria-pressed="${LOG.outcome === k}">${LOG.outcome === k ? svg('check', 16, 2.6) : ''}${l}</button>`).join('')}</div>
@@ -601,16 +602,17 @@ function saveLog() {
   const by = me();
   const note = (document.getElementById('log-note') || {}).value || '';
   const label = OUTCOMES.find((o) => o[0] === LOG.outcome)[1];
-  const title = { noanswer: `${LOG.via === 'Call' ? 'Called' : 'Messaged'}, no answer`, deciding: 'Still deciding', inspect: 'Booked inspection', jan: 'Paying in January', ready: 'Ready to pay', lost: 'Not buying' }[LOG.outcome];
+  const title = { noanswer: `${LOG.via === 'Call' ? 'Called' : 'Messaged'}, no answer`, deciding: 'Still deciding', inspect: 'Booked inspection', jan: 'Will pay in January', paid: 'Made first payment', lost: 'Not buying' }[LOG.outcome];
   const text = LOG.outcome === 'lost' ? `Reason: ${LOG.reason}.${note ? ' ' + note : ''}` : note;
-  b.events.push({ d: TODAY_ISO, by, t: LOG.outcome === 'lost' ? 'lost' : LOG.outcome === 'jan' ? 'jan' : 'call', title, text });
+  b.events.push({ d: TODAY_ISO, by, t: { lost: 'lost', jan: 'jan', paid: 'pay' }[LOG.outcome] || 'call', title, text });
   if (LOG.outcome === 'lost') { b.stage = 'lost'; b.lostReason = LOG.reason; b.nextCall = null; b.jan = false; }
+  else if (LOG.outcome === 'paid') { b.stage = 'paying'; b.nextCall = null; b.jan = false; }
   else { b.nextCall = whenDate(LOG.when); b.jan = LOG.when === 'jan'; }
   save();
   UI.undo = before;
   closeSheet();
   const first = b.name.split(' ')[0];
-  const msg = LOG.outcome === 'lost' ? `${esc(first)} marked as lost` : LOG.when === 'jan' ? `${esc(first)} moved to January · ${naira(value(b))}` : `${esc(first)}: ${label.toLowerCase()} · next call ${dday(b.nextCall)}`;
+  const msg = LOG.outcome === 'lost' ? `${esc(first)} marked as lost` : LOG.outcome === 'paid' ? `${esc(first)} moved to Paying · ${naira(value(b))}` : LOG.when === 'jan' ? `${esc(first)} moved to January · ${naira(value(b))}` : `${esc(first)}: ${label.toLowerCase()} · next call ${dday(b.nextCall)}`;
   const row = document.querySelector(`[data-row="${b.id}"]`);
   const after = () => {
     if (isCEO()) { UI.heroFrom = heroBefore; go('#/'); }
@@ -684,7 +686,8 @@ document.addEventListener('input', (e) => {
     tmp.innerHTML = screenAdd();
     document.getElementById('clash').innerHTML = tmp.querySelector('#clash').innerHTML;
     document.getElementById('f-phone').classList.toggle('bad', !!c);
-    document.getElementById('f-save').disabled = tmp.querySelector('#f-save').disabled;
+    const fs = document.getElementById('f-save'), nfs = tmp.querySelector('#f-save');
+    fs.disabled = nfs.disabled; fs.textContent = nfs.textContent;
   }
 });
 function addBuyer() {
@@ -697,7 +700,7 @@ function addBuyer() {
   save();
   const name = ADD.name.trim().split(' ')[0];
   const when = ADD.first === 0 ? 'today' : dday(off(ADD.first));
-  Object.assign(ADD, { name: '', phone: '', first: 1 });
+  Object.assign(ADD, { name: '', phone: '', estate: null, first: 1 });
   go('#/buyer/' + id);
   toast(`${esc(name)} added · first call ${when}`, true);
 }

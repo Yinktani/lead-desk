@@ -29,7 +29,6 @@ const ESTATES = {
   geru3: { name: "Geru's Court Ph 3", full: "Geru's Court Ph 3, Igwurutta", price: 9 },
   royal: { name: 'Royal View', full: 'Royal View Estate, Oyigbo', price: 4 },
   agro: { name: 'Chifour Agro City', full: 'Chifour Agro City, Isiokpo', price: 2 },
-  ent: { name: 'Entrepreneur Ph 4', full: 'Entrepreneur Estate Ph 4, Abara-Etche', price: 0.975 },
 };
 /* Everyone below is made up. */
 const PEOPLE = {
@@ -59,14 +58,14 @@ const SEED = [
   ['Soye Jack', 'royal', 'tamuno', 'enquired', 6, -3, 2],
   ['Victor Okon', 'royal', 'chidi', 'enquired', 6, -2, 0],
   ['Tari Ekiye', 'mene', 'ibim', 'enquired', 5, -2, 0],
-  ['Chinwe Okoro', 'ent', 'ebere', 'enquired', 5, null, 3],
+  ['Chinwe Okoro', 'agro', 'ebere', 'enquired', 5, null, 3],
   ['Obinna Ude', 'agro', 'ebere', 'enquired', 4, -1, 0],
   ['Emeka Obi', 'agro', 'tamuno', 'enquired', 4, -1, 1],
   ['Preye Alabo', 'geru12', 'tamuno', 'enquired', 3, null, 0],
   ['Ifeoma Nwachukwu', 'agro', 'ibim', 'enquired', 3, -1, 2],
-  ['Uche Nnamdi', 'ent', 'tamuno', 'enquired', 2, null, 0],
+  ['Uche Nnamdi', 'agro', 'tamuno', 'enquired', 2, null, 0],
   ['Gift Amachree', 'agro', 'desk', 'enquired', 2, -1, 1],
-  ['Promise Ekeke', 'ent', 'chidi', 'enquired', 1, -1, 0],
+  ['Promise Ekeke', 'agro', 'chidi', 'enquired', 1, -1, 0],
   // 17 open with a call date today or later
   ['Chioma Daniel', 'geru12', 'tamuno', 'enquired', 2, 0, 0],
   ['Belema Jumbo', 'mene', 'tamuno', 'inspected', 3, 0, 2],
@@ -74,7 +73,7 @@ const SEED = [
   ['Grace Ekpo', 'royal', 'tamuno', 'inspected', 6, 'jan', 0],
   ['Nkechi Obi', 'agro', 'tamuno', 'enquired', 1, 3, 0],
   ['Ayeba Cookey', 'mene', 'tamuno', 'enquired', 1, 2, 1],
-  ['Opuene Iyalla', 'ent', 'tamuno', 'enquired', 2, 6, 3],
+  ['Opuene Iyalla', 'agro', 'tamuno', 'enquired', 2, 6, 3],
   ['Chidinma Eke', 'geru12', 'ebere', 'inspected', 5, 'jan', 0],
   ['Kenneth Uzor', 'mene', 'ebere', 'enquired', 3, 'jan', 1],
   ['Faith Bob-Manuel', 'agro', 'ebere', 'enquired', 1, 1, 0],

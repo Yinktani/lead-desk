@@ -1,7 +1,7 @@
 'use strict';
 /* Chifour Sales. Plain JS, no build step. Data lives in localStorage. */
 
-const KEY = 'chifour-sales-v1';
+const KEY = 'chifour-sales-v2';
 const DAY = 86400000;
 
 /* ---------- dates (local, day precision) ---------- */

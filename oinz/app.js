@@ -115,7 +115,7 @@ const I = {
   plus: '<path d="M12 5v14M5 12h14"/>', back: '<path d="M15 5l-7 7 7 7"/>', chev: '<path d="M9 5l7 7-7 7"/>', down: '<path d="M6 9l6 6 6-6"/>',
   pin: '<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>', swap: '<path d="M7 4 3 8l4 4M3 8h13M17 20l4-4-4-4M21 16H8"/>',
-  check: '<path d="M5 12.5l4.5 4.5L19 7"/>', bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
 };
 const ic = (n, s = 20) => `<svg class="ic" style="width:${s}px;height:${s}px" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 const av = (n, size) => `<span class="av ${avc(n)}"${size ? ` style="width:${size}px;height:${size}px;font-size:${size / 2.9}px"` : ''} aria-hidden="true">${esc(ini(n))}</span>`;
@@ -165,13 +165,12 @@ function vCEO() {
   const lead = ag[0], cnt = s => V.filter(v => v.state === s).length;
   const oldest = W.length ? Math.max(...W.map(v => daysBetween(v.visit, T))) : 0;
   const alert = lead.w
-    ? `<div class="eyebrow">NEEDS YOU TODAY</div>
-       <p style="font-size:16.5px;font-weight:700;margin-top:6px;line-height:1.4">${esc(first(lead.k))} has ${lead.w} of the ${W.length} waiting. Some have waited ${oldest} days.</p>
+    ? `<div class="row g12" style="align-items:flex-start"><span class="alert-ic">${ic('clock', 20)}</span><div><h2 style="font-size:17px;line-height:1.35">${esc(first(lead.k))} has ${lead.w} of the ${W.length} waiting.</h2><p class="mut" style="font-size:14px;margin-top:3px">Some have waited ${oldest} days for a first call.</p></div></div>
        <div class="row g10" style="margin-top:14px"><button class="btn pri" style="flex:1" data-act="viewas" data-k="${lead.k}">Open ${esc(first(lead.k))}'s list</button><button class="btn sec" data-act="move" data-k="${lead.k}">Reassign</button></div>`
-    : `<div class="eyebrow" style="color:var(--green)">ALL REACHED</div><p style="font-size:16.5px;font-weight:700;margin-top:6px">Every visitor has heard from the team.</p>`;
+    : `<div class="row g12"><span class="alert-ic" style="background:#E3F4EC;color:var(--green)">${ic('check', 20)}</span><h2 style="font-size:17px">Every visitor has heard from the team.</h2></div>`;
   return `<div class="view">
   <header class="hero">
-    <div class="row btw"><div class="row g10"><span class="mark" aria-hidden="true">O</span><span class="brand">OINZ <span>Lead Desk</span></span></div>${roleBtn()}</div>
+    <div class="row btw"><div class="row g10"><span class="mark" aria-hidden="true">O</span><h1 class="brand">OINZ <span>Lead Desk</span></h1></div>${roleBtn()}</div>
     <div style="text-align:center;margin-top:30px">
       <span class="pill chip">${fmt(V[0].visit)} inspection · ${insp} came</span>
       <div class="big" id="big" data-v="${wSum}">${naira(wSum)}</div>
@@ -183,7 +182,7 @@ function vCEO() {
     </div>
   </header>
   <div class="sheetwrap">
-    ${S.tip ? `<div class="tip">${ic('bulb', 18)}<div><b>Start here.</b> Open ${esc(first(lead.k))}'s list, log one call, then come back. This number moves.</div><button data-act="tipx" aria-label="Hide tip" style="margin-left:auto;padding:2px 4px;font-weight:700;color:var(--mut)">✕</button></div>` : ''}
+    ${S.tip ? `<div class="tip">${ic('bulb', 18)}<div><b>Start here.</b> Open ${esc(first(lead.k))}'s list, log one call, then come back. This number moves.</div><button class="ibtn" data-act="tipx" aria-label="Hide tip" style="margin:-10px -10px -10px auto;color:var(--mut)">${ic('x', 18)}</button></div>` : ''}
     <section class="card alert">${alert}</section>
     <div class="row btw sec-h"><h2>Where all ${V.length} visitors are</h2><a class="link" href="#/visitors">See all</a></div>
     <section class="card"><div class="bar" role="img" aria-label="Visitors by stage">${STATES.map(s => `<i style="flex:${cnt(s.id)};background:${s.color}"></i>`).join('')}</div>
@@ -243,7 +242,7 @@ function vVisitors() {
     return bits.join(' · ');
   };
   return `<div class="view">
-  <header class="top" style="padding-bottom:14px"><div class="row btw"><div class="row g10"><span class="mark" aria-hidden="true">O</span><b style="font-size:15.5px">${S.role === 'ceo' ? 'All visitors' : 'My visitors'}</b></div>${roleBtn(true)}</div></header>
+  <header class="top" style="padding-bottom:14px"><div class="row btw"><div class="row g10"><span class="mark" aria-hidden="true">O</span><h1 class="brand">${S.role === 'ceo' ? 'All visitors' : 'My visitors'}</h1></div>${roleBtn(true)}</div></header>
   <label class="search">${ic('search', 18)}<input type="search" id="q" placeholder="Search name or estate" value="${esc(q)}" aria-label="Search visitors"></label>
   <div class="chips" role="group" aria-label="Filter by stage"><button class="chip-b" data-act="filter" data-s="all" aria-pressed="${filt === 'all'}">All ${all}</button>${STATES.map(s => `<button class="chip-b" data-act="filter" data-s="${s.id}" aria-pressed="${filt === s.id}">${s.label} ${counts[s.id]}</button>`).join('')}</div>
   <div style="padding:8px 16px 0">${L.length ? `<div class="card" style="padding:2px 14px">${L.map(v => `<button class="list-row" data-act="open" data-id="${v.id}">${av(v.name)}<span class="who"><b>${esc(v.name)}</b><small>${sub(v)}</small></span><span style="text-align:right"><b style="font-size:14px;display:block">${naira(v.price)}</b><span class="tag st-${v.state}">${SL[v.state].label}</span></span></button>`).join('')}</div>` : `<div class="empty">No visitors match.</div>`}</div>
@@ -254,11 +253,11 @@ function vVisitors() {
 function vTeam() {
   const V = S.visitors;
   return `<div class="view">
-  <header class="top" style="padding-bottom:14px"><div class="row btw"><div class="row g10"><span class="mark" aria-hidden="true">O</span><b style="font-size:15.5px">Team</b></div>${roleBtn(true)}</div></header>
+  <header class="top" style="padding-bottom:14px"><div class="row btw"><div class="row g10"><span class="mark" aria-hidden="true">O</span><h1 class="brand">Team</h1></div>${roleBtn(true)}</div></header>
   <div style="padding:6px 16px 0">${Object.keys(AGENTS).map(k => {
     const M = V.filter(v => v.agent === k), w = M.filter(isWaiting), od = M.filter(isOverdue), rd = M.filter(v => v.state === 'rdy'), pd = M.filter(v => v.state === 'paid');
     return `<section class="card" style="margin-top:12px"><div class="row g12">${av(AGENTS[k])}<div class="who"><b>${esc(AGENTS[k])}</b><small>${M.length} visitors</small></div></div>
-      <div class="stats">${[['Waiting', w.length], ['Overdue', od.length], ['Ready', rd.length], ['Paid', naira(sum(pd, v => v.dep || 0))]].map((s, i) => `<div class="card" style="background:var(--bg);border:0"><div class="k">${s[0]}</div><div class="v ${i === 1 && s[1] ? 'overdue' : ''}">${s[1]}</div></div>`).join('')}</div>
+      <dl class="tstats">${[['Waiting', w.length], ['Overdue', od.length], ['Ready', rd.length], ['Deposits', naira(sum(pd, v => v.dep || 0))]].map((s, i) => `<div><dt>${s[0]}</dt><dd class="${i === 1 && s[1] ? 'overdue' : ''}">${s[1]}</dd></div>`).join('')}</dl>
       <div class="row g10" style="margin-top:12px"><button class="btn sec" style="flex:1" data-act="viewas" data-k="${k}">Open list</button><button class="btn sec" style="flex:1" data-act="move" data-k="${k}" ${w.length ? '' : 'disabled'}>${ic('swap', 18)} Reassign</button></div></section>`;
   }).join('')}</div></div>${tabs('team')}`;
 }
@@ -274,13 +273,13 @@ function vBuyer(id) {
   return `<div class="view">
   <header class="top" style="padding-top:calc(10px + env(safe-area-inset-top,0px))">
     <div class="row btw"><button class="ibtn" data-act="back" aria-label="Back">${ic('back', 22)}</button><button class="pill role light" data-act="move1" data-id="${v.id}">${ic('swap', 15)} ${esc(first(v.agent))}</button></div>
-    <div class="row g12" style="margin-top:10px">${av(v.name, 58)}<div style="min-width:0"><div style="font-size:23px;font-weight:800;letter-spacing:-.4px">${esc(v.name)}</div><span class="tag st-${v.state}" style="display:inline-block;margin-top:6px;font-size:12.5px;padding:4px 9px">${SL[v.state].label}${v.state === 'na' ? ' · ' + v.tries + ' tries' : ''}</span></div></div>
+    <div class="row g12" style="margin-top:10px">${av(v.name, 58)}<div style="min-width:0"><h1 style="font-size:23px;font-weight:800;letter-spacing:-.4px">${esc(v.name)}</h1><span class="tag st-${v.state}" style="display:inline-block;margin-top:6px;font-size:12.5px;padding:4px 9px">${SL[v.state].label}${v.state === 'na' ? ' · ' + v.tries + ' tries' : ''}</span></div></div>
     <div class="row g10" style="margin-top:18px"><button class="btn pri" style="flex:1" data-act="log" data-id="${v.id}">Log call</button><button class="ibtn call" style="width:50px;height:50px" data-act="call" data-id="${v.id}" aria-label="Call">${ic('phone')}</button><button class="ibtn wa" style="width:50px;height:50px" data-act="wa" data-id="${v.id}" aria-label="WhatsApp">${ic('chat')}</button></div>
   </header>
   <div style="padding:14px 16px 0">
     <section class="card est"><span class="pin">${ic('pin', 22)}</span><div style="flex:1;min-width:0"><b style="font-size:15px">${esc(est(v).name)}</b><div class="mut" style="font-size:13px;margin-top:2px">${esc(est(v).area)} · ${v.sqm}sqm</div></div><b style="font-size:17px">${naira(v.price)}</b></section>
     <div class="stats">${[['Agent', AGENTS[v.agent].replace(/ (\w)\w+$/, ' $1.')], ['Since visit', (n => n <= 0 ? 'Today' : n === 1 ? '1 day' : n + ' days')(daysBetween(v.visit, T))], ['Follow-ups', callsMade(v)]].map(s => `<div class="card"><div class="k">${s[0]}</div><div class="v">${esc(s[1])}</div></div>`).join('')}</div>
-    ${v.state === 'paid' ? `<section class="card" style="margin-top:10px;background:var(--navy);color:#fff;border:0"><div class="eyebrow" style="color:var(--gold2)">DEPOSIT RECEIVED</div><div style="font-size:20px;font-weight:800;margin-top:4px">${naira(v.dep)} of ${naira(v.price)}</div></section>` : ''}
+    ${v.state === 'paid' ? `<section class="card" style="margin-top:10px;background:var(--navy);color:#fff;border:0"><p style="font-size:20px;font-weight:800">${naira(v.dep)} received <span style="font-weight:600;font-size:15px;color:var(--gold2)">of ${naira(v.price)}</span></p></section>` : ''}
     ${od ? `<p class="warn" style="margin-top:10px">This follow-up was due ${fmt(v.due)}. ${esc(first(v.agent))} has not logged it yet.</p>` : ''}
     <h2 class="sec-h">Story so far</h2>
     <section class="card tl">${items.map((e, i) => `<div class="tl-i"><div class="tl-r"><i style="${e.up ? 'border:2px dashed #A9B0BF' : 'background:' + (col[e.type] || '#9AA2B3')}"></i>${i < items.length - 1 ? '<u></u>' : ''}</div><div style="flex:1;min-width:0"><div class="row btw g8" style="align-items:flex-start"><b style="${e.up ? 'color:var(--mut)' : ''}">${esc(e.title)}</b><span class="tl-d">${e.up ? (od ? 'was due ' : '') + fmt(e.d) : fmt(e.d)}</span></div>${e.text ? `<p>${esc(e.text)}</p>` : ''}</div></div>`).join('')}</section>
@@ -291,13 +290,21 @@ function vBuyer(id) {
 function sheet(html, onMount) {
   const root = document.getElementById('sheet-root');
   document.getElementById('toast').classList.remove('on');
-  root.innerHTML = `<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div>`;
-  const sh = root.querySelector('.sheet'); if (onMount) onMount(sh);
-  const f = sh.querySelector('button,input,textarea'); if (f && f.tagName !== 'BUTTON') f.focus();
+  sheetOpener = document.activeElement;
+  root.innerHTML = `<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" tabindex="-1"><div class="grab"></div>${html}</div>`;
+  const sh = root.querySelector('.sheet'); const t = sh.querySelector('h3'); if (t) t.id = 'sh-t';
+  if (onMount) onMount(sh);
+  const f = sh.querySelector('input,textarea'); (f || sh).focus({ preventScroll: true });
   return sh;
 }
-function closeSheet() { const root = document.getElementById('sheet-root'), sh = root.querySelector('.sheet'); if (!sh) return; sh.classList.add('out'); root.querySelector('.scrim').style.opacity = 0; setTimeout(() => root.innerHTML = '', 220); }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+let sheetOpener = null;
+function closeSheet() { const root = document.getElementById('sheet-root'), sh = root.querySelector('.sheet'); if (!sh) return; sh.classList.add('out'); root.querySelector('.scrim').style.opacity = 0; setTimeout(() => root.innerHTML = '', 220); if (sheetOpener && document.contains(sheetOpener)) sheetOpener.focus({ preventScroll: true }); }
+document.addEventListener('keydown', e => {
+  const sh = document.querySelector('#sheet-root .sheet'); if (!sh) return;
+  if (e.key === 'Escape') return closeSheet();
+  if (e.key === 'Tab') { const F = [...sh.querySelectorAll('button:not([disabled]),input,textarea')]; if (!F.length) return; const a = F[0], z = F[F.length - 1];
+    if (e.shiftKey && (document.activeElement === a || document.activeElement === sh)) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
+});
 
 function openLog(v, via) {
   const opts = [['rdy', 'Ready to pay'], ['fu', 'Follow up later'], ['na', via === 'wa' ? 'No reply' : 'No answer'], ['lost', 'Not interested']];

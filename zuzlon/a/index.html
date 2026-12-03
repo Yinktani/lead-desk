@@ -113,7 +113,7 @@
     if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches || sessionStorage.zc) return;
     sessionStorage.zc = 1;
     const end = +el.dataset.count, t0 = performance.now();
-    const tick = t => { const p = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - p, 3); el.textContent = N(naira(Math.round(end * e / 1e6) * 1e6)); if (p < 1) requestAnimationFrame(tick); };
+    const tick = t => { const p = Math.max(0, Math.min(1, (t - t0) / 900)), e = 1 - Math.pow(1 - p, 3); el.textContent = N(naira(Math.round(end * e / 1e6) * 1e6)); if (p < 1) requestAnimationFrame(tick); else el.textContent = N(naira(end)); };
     requestAnimationFrame(tick);
   }
   D.start({ ceo, after });

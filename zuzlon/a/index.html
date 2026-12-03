@@ -87,7 +87,7 @@
     return `<section class="page">
       <div class="hero">
         <p class="eyebrow">${hello()}, Sir &middot; last 30 days</p>
-        <div class="big num" data-count="${R.waitingValue}">${N(naira(R.waitingValue))}</div>
+        <div class="big num">${N(naira(R.waitingValue))}</div>
         <p class="lead">of plots. <b>${R.waiting.length} buyers</b> are waiting on a call from your team. <b>${R.late.length}</b> of them are late.</p>
         <a class="cta" href="#/list/waiting"><span>See who is waiting</span><span>&rarr;</span></a>
       </div>
@@ -108,15 +108,7 @@
       </div>
     </section>`;
   }
-  function after(view) {
-    const el = view.querySelector('[data-count]');
-    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches || sessionStorage.zc) return;
-    sessionStorage.zc = 1;
-    const end = +el.dataset.count, t0 = performance.now();
-    const tick = t => { const p = Math.max(0, Math.min(1, (t - t0) / 900)), e = 1 - Math.pow(1 - p, 3); el.textContent = N(naira(Math.round(end * e / 1e6) * 1e6)); if (p < 1) requestAnimationFrame(tick); else el.textContent = N(naira(end)); };
-    requestAnimationFrame(tick);
-  }
-  D.start({ ceo, after });
+  D.start({ ceo });
 })();
 </script>
 </body>
